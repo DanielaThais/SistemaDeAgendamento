@@ -14,6 +14,11 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 
 @ExtendWith(MockitoExtension.class)
 class UsuarioServiceTest {
@@ -58,5 +63,47 @@ class UsuarioServiceTest {
         ArgumentCaptor<Usuario> salvo = ArgumentCaptor.forClass(Usuario.class);
         verify(repository).saveAndFlush(salvo.capture());
         assertEquals("hash-novo", salvo.getValue().getSenha());
+    }
+
+    @Test
+    void deveManterASenhaQuandoNaoForInformada(){
+        Usuario existente = Usuario.builder().id(1).senha("hash-antigo").build();
+        when(repository.findById(1)).thenReturn(Optional.of(existente));
+
+        usuarioService.atualizarUsuarioPorId(1, Usuario.builder().nome("Aninha").build());
+
+        ArgumentCaptor<Usuario> salvo = ArgumentCaptor.forClass(Usuario.class);
+        verify(repository).saveAndFlush(salvo.capture());
+        assertEquals("hash-antigo", salvo.getValue().getSenha());
+        verify(passwordEncoder, never()).encode(any());
+    }
+
+    @Test
+    void naoDeveAtualizarUsuarioInexistente(){
+        when(repository.findById(99)).thenReturn(Optional.empty());
+
+        assertThrows(RuntimeException.class,
+                () -> usuarioService.atualizarUsuarioPorId(99, new Usuario()));
+
+        verify(repository, never()).saveAndFlush(any());
+    }
+
+    @Test
+    void deveCarregarUsuarioPeloEmail(){
+        Usuario usuario = Usuario.builder().email("ana@teste.com").senha("hash").build();
+        when(repository.findByEmail("ana@teste.com")).thenReturn(Optional.of(usuario));
+
+        UserDetails detalhes = usuarioService.loadUserByUsername("ana@teste.com");
+
+        assertEquals("ana@teste.com", detalhes.getUsername());
+        assertEquals("hash", detalhes.getPassword());
+    }
+
+    @Test
+    void deveLancarErroQuandoEmailNaoExiste(){
+        when(repository.findByEmail("x@teste.com")).thenReturn(Optional.empty());
+
+        assertThrows(UsernameNotFoundException.class,
+                () -> usuarioService.loadUserByUsername("x@teste.com"));
     }
 }
