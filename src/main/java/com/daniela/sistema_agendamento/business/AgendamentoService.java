@@ -4,7 +4,9 @@ import com.daniela.sistema_agendamento.infrastructure.entities.Agendamento;
 import com.daniela.sistema_agendamento.infrastructure.entities.Servico;
 import com.daniela.sistema_agendamento.infrastructure.repositories.AgendamentoRepository;
 import com.daniela.sistema_agendamento.infrastructure.repositories.ServicoRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -40,7 +42,8 @@ public class AgendamentoService {
         );
 
         if (existeConflito){
-            throw new RuntimeException("Esse profissional já possui agendamento nesse horário!");
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Esse profissional já possui agendamento nesse horário!");
         }
 
         repository.saveAndFlush(agendamento);
