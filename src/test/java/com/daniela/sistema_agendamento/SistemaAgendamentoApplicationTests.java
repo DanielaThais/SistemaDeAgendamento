@@ -10,4 +10,6 @@ class SistemaAgendamentoApplicationTests {
 	void contextLoads() {
 	}
 
+    public static class UsuarioTesteService {
+    }
 }
