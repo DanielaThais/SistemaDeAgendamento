@@ -65,6 +65,16 @@ class AgendamentoServiceTest {
     }
 
     @Test
+    void deveSalvarComoConfirmadoMesmoSemStatus(){
+        prepararBanco(false);
+        Agendamento agendamento = novoAgendamento();
+
+        agendamentoService.salvarAgendamento(agendamento);
+
+        assertEquals(StatusAgendamento.CONFIRMADO, agendamento.getStatus());
+    }
+
+    @Test
     void naoDeveSalvarEmHorarioOcupado(){
         prepararBanco(true);
 

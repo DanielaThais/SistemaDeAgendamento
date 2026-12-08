@@ -25,6 +25,9 @@ public class AgendamentoService {
 
         agendamento.setServico(servico);
 
+        // Quem define o status é o backend: a verificação de conflito só considera CONFIRMADO.
+        agendamento.setStatus(StatusAgendamento.CONFIRMADO);
+
         agendamento.setPrevisaoTermino(
                 agendamento.getInicioEm().plusMinutes(servico.getDuracaoMinutos())
         );
