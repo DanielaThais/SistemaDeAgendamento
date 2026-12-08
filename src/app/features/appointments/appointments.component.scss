@@ -1,0 +1,39 @@
+.title { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 32px; }
+section { display: grid; gap: 12px; margin-bottom: 32px; }
+ul { list-style: none; margin: 0; padding: 0; }
+.list { display: grid; gap: 12px; }
+
+.item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 18px; align-items: center; padding: 12px; }
+/* raio externo 20 = raio interno 12 + espaçamento 8 a 12 */
+.date { display: grid; place-content: center; text-align: center; width: 76px; align-self: stretch; min-height: 84px;
+  border-radius: var(--radius); background: var(--accent-soft); color: var(--accent); }
+.date strong { font-size: 1.75rem; line-height: 1; }
+.date span { font-size: 0.8rem; font-weight: 600; text-transform: uppercase; }
+.info { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.info p { display: flex; align-items: center; gap: 8px; font-size: 0.925rem; }
+.actions { display: flex; flex-wrap: wrap; justify-content: end; gap: 8px; }
+.item-skeleton { height: 108px; }
+
+.history li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; }
+.history li + li { border-top: 1px solid var(--line); }
+.badge { flex: none; padding: 3px 10px; border-radius: 99px; background: var(--surface-2); color: var(--muted);
+  font-size: 0.8rem; font-weight: 600; }
+.badge.canceled { background: var(--danger-soft); color: var(--danger); }
+
+.stats { display: none; }
+
+@media (min-width: 1024px) {
+  .columns { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 32px; align-items: start; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); margin: 36px 0 32px; padding: 16px 8px; text-align: center; }
+  .stats div { display: flex; flex-direction: column-reverse; }
+  .stats div + div { border-left: 1px solid var(--line); }
+  .stats dt { color: var(--muted); font-size: 0.8rem; }
+  .stats dd { margin: 0; font-size: 1.6rem; font-weight: 700; color: var(--accent); }
+  .history li { padding: 14px 16px; }
+}
+
+@media (max-width: 640px) {
+  .item { grid-template-columns: auto minmax(0, 1fr); }
+  .actions { grid-column: 1 / -1; }
+  .title .btn { width: 100%; }
+}

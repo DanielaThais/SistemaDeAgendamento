@@ -1,0 +1,87 @@
+<div class="title">
+  <div>
+    <h1>Olá, {{ primeiroNome() }}</h1>
+    <p class="muted">Acompanhe e gerencie seus horários.</p>
+  </div>
+  <a class="btn btn-primary" routerLink="/agendar"><app-icon name="plus" /> Novo agendamento</a>
+</div>
+
+@if (erro()) {
+  <div class="card empty" role="alert">
+    <h2>Não foi possível carregar seus horários</h2>
+    <p class="muted">Verifique se a API está rodando e tente de novo.</p>
+    <button class="btn" type="button" (click)="carregar()">Tentar novamente</button>
+  </div>
+} @else if (lista() === null) {
+  <div class="list" aria-busy="true">
+    <span class="sr-only">Carregando seus horários</span>
+    <div class="skeleton item-skeleton"></div>
+    <div class="skeleton item-skeleton"></div>
+  </div>
+} @else {
+  <div class="columns">
+  <section>
+    <h2>Próximos</h2>
+    <ul class="list">
+      @for (a of proximos(); track a.id; let i = $index) {
+        <li class="card item enter" [style.--i]="i">
+          <time class="date num" [attr.datetime]="a.inicioEm">
+            <strong>{{ a.inicioEm | date: 'dd' }}</strong>
+            <span>{{ a.inicioEm | date: 'MMM' }}</span>
+          </time>
+          <div class="info">
+            <h3>{{ a.servico }}</h3>
+            <p class="muted num">
+              <app-icon name="clock" />
+              {{ a.inicioEm | date: 'EEEE, HH:mm' }} – {{ a.previsaoTermino | date: 'HH:mm' }}
+            </p>
+            <p class="muted"><app-icon name="user" /> {{ a.profissional }}</p>
+          </div>
+          <div class="actions">
+            @if (confirmando() === a.id) {
+              <button class="btn btn-ghost" type="button" (click)="confirmando.set(null)">Manter</button>
+              <button class="btn btn-danger" type="button" [disabled]="cancelando() === a.id" (click)="cancelar(a.id)">
+                @if (cancelando() === a.id) { <span class="spinner" aria-hidden="true"></span> }
+                Confirmar cancelamento
+              </button>
+            } @else {
+              <button class="btn btn-ghost" type="button" (click)="confirmando.set(a.id)">Cancelar</button>
+            }
+          </div>
+        </li>
+      } @empty {
+        <li class="card empty">
+          <h3>Nenhum horário marcado</h3>
+          <p class="muted">Quando você agendar, ele aparece aqui.</p>
+          <a class="btn btn-primary" routerLink="/agendar">Agendar agora</a>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <aside>
+    <dl class="stats card num">
+      <div><dt>Próximos</dt><dd>{{ proximos().length }}</dd></div>
+      <div><dt>Concluídos</dt><dd>{{ concluidos() }}</dd></div>
+      <div><dt>Cancelados</dt><dd>{{ historico().length - concluidos() }}</dd></div>
+    </dl>
+
+  @if (historico().length) {
+    <section>
+      <h2>Histórico</h2>
+      <ul class="history card">
+        @for (a of historico(); track a.id) {
+          <li>
+            <div class="info">
+              <strong>{{ a.servico }}</strong>
+              <span class="muted num">{{ a.inicioEm | date: "dd/MM/yyyy 'às' HH:mm" }} · {{ a.profissional }}</span>
+            </div>
+            <span class="badge" [class.canceled]="a.status === 'CANCELADO'">{{ situacao(a) }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+  </aside>
+  </div>
+}
