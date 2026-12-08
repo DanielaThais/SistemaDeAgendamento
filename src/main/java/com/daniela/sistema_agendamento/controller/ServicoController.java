@@ -7,6 +7,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/servico")
@@ -42,5 +44,10 @@ public class ServicoController {
     public ResponseEntity<Void> atualizarServico(@RequestParam Integer id, @RequestBody Servico servico){
         servicoService.atualizarServico(id, servico);
         return ResponseEntity.ok().build();
+    }
+
+    @GetMapping("/ativos")
+    public ResponseEntity<List<Servico>> listarServicosAtivos(){
+        return ResponseEntity.ok(servicoService.listarServicosAtivos());
     }
 }

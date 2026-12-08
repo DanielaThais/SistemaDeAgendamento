@@ -2,10 +2,15 @@ package com.daniela.sistema_agendamento.controller;
 
 import com.daniela.sistema_agendamento.business.AgendamentoService;
 import com.daniela.sistema_agendamento.dto.AgendamentoDTO;
+import com.daniela.sistema_agendamento.dto.AgendamentoRespostaDTO;
 import com.daniela.sistema_agendamento.infrastructure.entities.Agendamento;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/agendamento")
@@ -61,4 +66,12 @@ public class AgendamentoController {
         return ResponseEntity.noContent().build();
     }
 
+    // O e-mail vem do token, então cada um só enxerga os próprios agendamentos.
+    @GetMapping("/meus")
+    public ResponseEntity<List<AgendamentoRespostaDTO>> listarMeusAgendamentos(
+            @AuthenticationPrincipal UserDetails logado){
+        return ResponseEntity.ok(agendamentoService.listarAgendamentosDoUsuario(logado.getUsername()).stream()
+                .map(AgendamentoRespostaDTO::de)
+                .toList());
+    }
 }

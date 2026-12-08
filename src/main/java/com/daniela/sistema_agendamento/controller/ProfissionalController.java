@@ -2,10 +2,13 @@ package com.daniela.sistema_agendamento.controller;
 
 import com.daniela.sistema_agendamento.business.ProfissionalService;
 import com.daniela.sistema_agendamento.dto.ProfissionalDTO;
+import com.daniela.sistema_agendamento.dto.ProfissionalRespostaDTO;
 import com.daniela.sistema_agendamento.infrastructure.entities.Profissional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/profissional")
@@ -47,4 +50,10 @@ public class ProfissionalController {
             return  ResponseEntity.ok().build();
     }
 
+    @GetMapping("/ativos")
+    public ResponseEntity<List<ProfissionalRespostaDTO>> listarProfissionaisAtivos(){
+        return ResponseEntity.ok(profissionalService.listarProfissionaisAtivos().stream()
+                .map(ProfissionalRespostaDTO::de)
+                .toList());
+    }
 }

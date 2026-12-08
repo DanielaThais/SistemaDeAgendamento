@@ -4,6 +4,8 @@ import com.daniela.sistema_agendamento.infrastructure.entities.Servico;
 import com.daniela.sistema_agendamento.infrastructure.repositories.ServicoRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 public class ServicoService {
 
@@ -46,5 +48,9 @@ public class ServicoService {
                 .build();
 
         repository.saveAndFlush(servicoAtualizado);
+    }
+
+    public List<Servico> listarServicosAtivos(){
+        return repository.findByAtivoTrue();
     }
 }

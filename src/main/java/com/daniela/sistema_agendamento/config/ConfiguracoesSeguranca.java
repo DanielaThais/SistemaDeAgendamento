@@ -11,6 +11,10 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import java.util.List;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
@@ -29,6 +33,7 @@ public class ConfiguracoesSeguranca {
     public SecurityFilterChain configurarSeguranca(HttpSecurity http) throws Exception {
 
         http
+                .cors(cors -> cors.configurationSource(configuracaoCors()))
                 .csrf(csrf -> csrf.disable())
                 // A API usa JWT: nenhuma sessão é guardada no servidor.
                 .sessionManagement(sessao -> sessao
@@ -49,6 +54,18 @@ public class ConfiguracoesSeguranca {
                 );
 
         return http.build();
+    }
+
+    // Libera o navegador para chamar a API a partir do Angular em desenvolvimento.
+    private CorsConfigurationSource configuracaoCors() {
+        CorsConfiguration cors = new CorsConfiguration();
+        cors.setAllowedOrigins(List.of("http://localhost:4200"));
+        cors.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+        cors.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+
+        UrlBasedCorsConfigurationSource fonte = new UrlBasedCorsConfigurationSource();
+        fonte.registerCorsConfiguration("/**", cors);
+        return fonte;
     }
 
     @Bean

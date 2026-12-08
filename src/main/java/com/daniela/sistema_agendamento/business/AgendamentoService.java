@@ -6,6 +6,8 @@ import com.daniela.sistema_agendamento.infrastructure.repositories.AgendamentoRe
 import com.daniela.sistema_agendamento.infrastructure.repositories.ServicoRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 public class AgendamentoService {
 
@@ -81,4 +83,7 @@ public class AgendamentoService {
         repository.saveAndFlush(agendamentoCancelado);
     }
 
+    public List<Agendamento> listarAgendamentosDoUsuario(String email){
+        return repository.findByUsuarioEmailOrderByInicioEm(email);
+    }
 }

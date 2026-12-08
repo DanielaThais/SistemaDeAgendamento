@@ -4,6 +4,8 @@ import com.daniela.sistema_agendamento.infrastructure.entities.Profissional;
 import com.daniela.sistema_agendamento.infrastructure.repositories.ProfissionalRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 public class ProfissionalService {
 
@@ -40,4 +42,7 @@ public class ProfissionalService {
         repository.saveAndFlush(profissionalEntity);
     }
 
+    public List<Profissional> listarProfissionaisAtivos(){
+        return repository.findByAtivoTrue();
+    }
 }
