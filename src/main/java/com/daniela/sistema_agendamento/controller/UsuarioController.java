@@ -7,8 +7,11 @@ import com.daniela.sistema_agendamento.infrastructure.entities.Usuario;
 import com.daniela.sistema_agendamento.security.TokenService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -49,19 +52,34 @@ public class UsuarioController {
     }
 
     @GetMapping
-    public  ResponseEntity<Usuario> buscarUsuarioPorEmail(@RequestParam String email){
+    public  ResponseEntity<Usuario> buscarUsuarioPorEmail(@RequestParam String email,
+                                                          @AuthenticationPrincipal UserDetails logado){
+        verificarPropriaConta(email, logado);
         return ResponseEntity.ok(usuarioService.buscarUsuarioPorEmail(email));
     }
 
     @DeleteMapping
-    public ResponseEntity<Void> deletarUsuarioPorEmail(@RequestParam String email){
+    public ResponseEntity<Void> deletarUsuarioPorEmail(@RequestParam String email,
+                                                       @AuthenticationPrincipal UserDetails logado){
+        verificarPropriaConta(email, logado);
         usuarioService.deletarUsuarioPorEmail(email);
         return ResponseEntity.ok().build();
     }
 
     @PutMapping
-    public ResponseEntity<Void> atualizarUsuarioPorId(@RequestParam Integer id, @RequestBody Usuario usuario){
+    public ResponseEntity<Void> atualizarUsuarioPorId(@RequestParam Integer id, @RequestBody Usuario usuario,
+                                                      @AuthenticationPrincipal UserDetails logado){
+            Usuario usuarioLogado = usuarioService.buscarUsuarioPorEmail(logado.getUsername());
+            if (!usuarioLogado.getId().equals(id)) {
+                throw new AccessDeniedException("Você só pode alterar a própria conta");
+            }
             usuarioService.atualizarUsuarioPorId(id, usuario);
             return ResponseEntity.ok().build();
+    }
+
+    private void verificarPropriaConta(String email, UserDetails logado) {
+        if (!logado.getUsername().equals(email)) {
+            throw new AccessDeniedException("Você só pode acessar a própria conta");
+        }
     }
 }
