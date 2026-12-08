@@ -1,0 +1,76 @@
+.lead { margin: 4px 0 32px; }
+fieldset { border: 0; margin: 0 0 32px; padding: 0; min-width: 0; transition: opacity 200ms ease; }
+fieldset:disabled { opacity: 0.45; }
+legend { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; padding: 0; font-weight: 700; font-size: 1.05rem; }
+.step { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--surface-2);
+  font-size: 0.85rem; transition: background-color 200ms ease, color 200ms ease; }
+.step.done { background: var(--accent); color: var(--on-accent); }
+
+.options { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 12px; }
+.option-skeleton { height: 112px; }
+
+/* O rádio continua no DOM, para teclado e leitor de tela. */
+input[type='radio'] { position: absolute; opacity: 0; width: 1px; height: 1px; }
+
+.option, .chip {
+  position: relative; cursor: pointer; background: var(--surface); box-shadow: var(--shadow);
+  transition: background-color 160ms ease, box-shadow 160ms ease, scale 140ms var(--ease-out),
+    opacity 260ms var(--ease-out), translate 260ms var(--ease-out);
+}
+.option:has(input:checked), .chip:has(input:checked) { background: var(--accent-soft); box-shadow: 0 0 0 2px var(--accent); }
+.option:has(input:focus-visible), .chip:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+.option:active, .chip:active:not(.busy) { scale: 0.97; }
+fieldset:disabled .option, fieldset:disabled .chip { cursor: not-allowed; }
+
+.option { display: grid; gap: 2px; padding: 18px; border-radius: var(--radius-lg); overflow-wrap: anywhere; min-width: 0; }
+.price { margin-top: 10px; font-weight: 700; font-size: 1.15rem; }
+.person { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; }
+.avatar { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+  background: var(--accent); color: var(--on-accent); font-weight: 700; }
+
+.days { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x proximity; padding: 4px; margin: 0 -4px 12px; }
+.day { flex: none; display: grid; justify-items: center; min-width: 72px; padding: 10px 12px; scroll-snap-align: start; }
+.day span { font-size: 0.75rem; text-transform: uppercase; color: var(--muted); }
+.chip { border-radius: var(--radius); }
+.times { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+.times .chip { display: grid; place-items: center; min-height: 44px; font-weight: 600; }
+.chip.busy { opacity: 0.4; text-decoration: line-through; cursor: not-allowed; }
+
+.alert { margin-bottom: 16px; }
+
+.summary {
+  position: fixed; z-index: 10; left: 50%; translate: -50% 0; bottom: calc(16px + env(safe-area-inset-bottom));
+  width: min(100% - 32px, 880px); display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 12px 12px 12px 20px; box-shadow: var(--shadow-up);
+  transition: opacity 240ms var(--ease-out), translate 240ms var(--ease-out);
+}
+@starting-style { .summary { opacity: 0; translate: -50% 16px; } }
+.summary div { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.summary .btn { flex: none; }
+
+.side { display: none; }
+
+@media (min-width: 1024px) {
+  .columns { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 32px; align-items: start; }
+  .choices { min-width: 0; }
+  .summary, .inline-alert { display: none; }
+  .side { display: grid; gap: 16px; position: sticky; top: 32px; padding: 24px; }
+  .side dl { display: grid; margin: 0; }
+  .side dl div { display: grid; gap: 2px; padding: 12px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+  .side dt { color: var(--muted); font-size: 0.8rem; }
+  .side dd { margin: 0; font-weight: 600; }
+  .side .total { border-bottom: 0; }
+  .side .total dd { font-size: 1.6rem; color: var(--accent); }
+  .side .alert { margin: 0; }
+  .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); overflow: visible; }
+  .day { min-width: 0; }
+}
+
+@media (max-width: 520px) {
+  .summary { flex-direction: column; align-items: stretch; padding: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .option:active, .chip:active { scale: 1; }
+  .summary { transition-property: opacity; }
+  @starting-style { .summary { translate: -50% 0; } }
+}

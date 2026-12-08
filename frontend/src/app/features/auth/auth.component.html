@@ -1,0 +1,73 @@
+<main class="layout">
+  <section class="hero" aria-hidden="true">
+    <div class="brand"><app-icon name="calendar" /> Agenda</div>
+    <div class="pitch">
+      <p class="headline">Seu horário, sem troca de mensagens.</p>
+      <p>Escolha o serviço, o profissional e o momento. Pronto.</p>
+    </div>
+    <ul class="preview">
+      <li><span class="num">09:00</span> Corte <em>confirmado</em></li>
+      <li><span class="num">10:30</span> Escova <em>confirmado</em></li>
+      <li class="free"><span class="num">14:00</span> Horário livre</li>
+    </ul>
+  </section>
+
+  <section class="panel">
+    <div class="box">
+      <h1>{{ modo() === 'entrar' ? 'Boas-vindas de volta' : 'Crie sua conta' }}</h1>
+
+      <div class="tabs" [class.right]="modo() === 'criar'">
+        <button type="button" [attr.aria-pressed]="modo() === 'entrar'" (click)="trocarModo('entrar')">Entrar</button>
+        <button type="button" [attr.aria-pressed]="modo() === 'criar'" (click)="trocarModo('criar')">Criar conta</button>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+        @if (modo() === 'criar') {
+          <label class="field enter">
+            <span>Nome</span>
+            <input formControlName="nome" autocomplete="name" [attr.aria-invalid]="invalido('nome')">
+            @if (invalido('nome')) { <small>Informe seu nome.</small> }
+          </label>
+          <label class="field enter" style="--i: 1">
+            <span>Telefone</span>
+            <input formControlName="telefone" type="tel" autocomplete="tel" [attr.aria-invalid]="invalido('telefone')">
+            @if (invalido('telefone')) { <small>Informe um telefone para contato.</small> }
+          </label>
+        }
+
+        <label class="field">
+          <span>E-mail</span>
+          <input formControlName="email" type="email" autocomplete="email" [attr.aria-invalid]="invalido('email')">
+          @if (invalido('email')) { <small>Digite um e-mail válido.</small> }
+        </label>
+
+        <div class="field">
+          <label for="senha">Senha</label>
+          <div class="password">
+            <input id="senha" formControlName="senha" [type]="mostrarSenha() ? 'text' : 'password'"
+                   [autocomplete]="modo() === 'entrar' ? 'current-password' : 'new-password'"
+                   [attr.aria-invalid]="invalido('senha')">
+            <button type="button" class="reveal" (click)="mostrarSenha.set(!mostrarSenha())"
+                    [attr.aria-pressed]="mostrarSenha()" aria-label="Mostrar senha">
+              <app-icon name="eye" />
+            </button>
+          </div>
+          @if (invalido('senha')) {
+            <small>{{ modo() === 'criar' ? 'Use pelo menos 8 caracteres.' : 'Digite sua senha.' }}</small>
+          } @else if (modo() === 'criar') {
+            <small class="hint">Pelo menos 8 caracteres.</small>
+          }
+        </div>
+
+        @if (erro(); as mensagem) {
+          <div class="alert" role="alert">{{ mensagem }}</div>
+        }
+
+        <button class="btn btn-primary" type="submit" [disabled]="enviando()">
+          @if (enviando()) { <span class="spinner" aria-hidden="true"></span> }
+          {{ modo() === 'entrar' ? 'Entrar' : 'Criar conta' }}
+        </button>
+      </form>
+    </div>
+  </section>
+</main>

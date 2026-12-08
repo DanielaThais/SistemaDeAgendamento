@@ -1,0 +1,120 @@
+<h1>Novo agendamento</h1>
+<p class="muted lead">Três escolhas e seu horário está garantido.</p>
+
+@if (erroCarga()) {
+  <div class="card empty" role="alert">
+    <h2>Não foi possível carregar as opções</h2>
+    <p class="muted">Verifique se a API está rodando e tente de novo.</p>
+    <button class="btn" type="button" (click)="carregar()">Tentar novamente</button>
+  </div>
+} @else if (!dados()) {
+  <div class="options" aria-busy="true">
+    <span class="sr-only">Carregando serviços</span>
+    <div class="skeleton option-skeleton"></div>
+    <div class="skeleton option-skeleton"></div>
+    <div class="skeleton option-skeleton"></div>
+  </div>
+} @else {
+  <div class="columns">
+  <div class="choices">
+  <fieldset>
+    <legend><span class="step" [class.done]="servico()">1</span> Serviço</legend>
+    <div class="options">
+      @for (s of dados()!.servicos; track s.id; let i = $index) {
+        <label class="option enter" [style.--i]="i">
+          <input type="radio" name="servico" [checked]="servico()?.id === s.id" (change)="escolherServico(s)">
+          <strong>{{ s.nome }}</strong>
+          <span class="muted num">{{ s.duracaoMinutos }} min</span>
+          <span class="price num">{{ s.valor | currency: 'BRL' }}</span>
+        </label>
+      } @empty {
+        <p class="muted">Nenhum serviço ativo cadastrado ainda.</p>
+      }
+    </div>
+  </fieldset>
+
+  <fieldset [disabled]="!servico()">
+    <legend><span class="step" [class.done]="profissional()">2</span> Profissional</legend>
+    <div class="options">
+      @for (p of dados()!.profissionais; track p.id; let i = $index) {
+        <label class="option person enter" [style.--i]="i">
+          <input type="radio" name="profissional" [checked]="profissional()?.id === p.id" (change)="escolherProfissional(p)">
+          <span class="avatar" aria-hidden="true">{{ p.nome.charAt(0).toUpperCase() }}</span>
+          <strong>{{ p.nome }}</strong>
+        </label>
+      } @empty {
+        <p class="muted">Nenhum profissional ativo cadastrado ainda.</p>
+      }
+    </div>
+  </fieldset>
+
+  <fieldset [disabled]="!servico() || !profissional()">
+    <legend><span class="step" [class.done]="horario()">3</span> Dia e horário</legend>
+
+    <div class="days">
+      @for (d of dias; track d.getTime()) {
+        <label class="chip day num">
+          <input type="radio" name="dia" [checked]="dia() === d" (change)="escolherDia(d)">
+          <span>{{ d | date: 'EEE' }}</span>
+          <strong>{{ d | date: 'dd/MM' }}</strong>
+        </label>
+      }
+    </div>
+
+    @if (servico() && profissional()) {
+      <div class="times">
+        @for (h of horarios(); track h.getTime()) {
+          <label class="chip num" [class.busy]="ocupado(h)">
+            <input type="radio" name="horario" [disabled]="ocupado(h)"
+                   [checked]="horario()?.getTime() === h.getTime()" (change)="horario.set(h)">
+            {{ h | date: 'HH:mm' }}
+          </label>
+        } @empty {
+          <p class="muted">Não há mais horários neste dia. Escolha outra data.</p>
+        }
+      </div>
+    } @else {
+      <p class="muted">Escolha o serviço e o profissional para ver os horários.</p>
+    }
+  </fieldset>
+
+  @if (erro(); as mensagem) {
+    <div class="alert inline-alert" role="alert">{{ mensagem }}</div>
+  }
+
+  </div>
+
+  <aside class="side card" aria-label="Resumo do agendamento">
+    <h2>Seu agendamento</h2>
+    <dl>
+      <div><dt>Serviço</dt><dd>{{ servico()?.nome ?? 'A escolher' }}</dd></div>
+      <div><dt>Profissional</dt><dd>{{ profissional()?.nome ?? 'A escolher' }}</dd></div>
+      <div><dt>Quando</dt><dd class="num">{{ horario() ? (horario() | date: "EEEE, dd/MM 'às' HH:mm") : 'A escolher' }}</dd></div>
+      <div class="total"><dt>Valor</dt><dd class="num">{{ servico() ? (servico()!.valor | currency: 'BRL') : '—' }}</dd></div>
+    </dl>
+    @if (erro(); as mensagem) {
+      <div class="alert" role="alert">{{ mensagem }}</div>
+    }
+    <button class="btn btn-primary" type="button" (click)="confirmar()"
+            [disabled]="enviando() || !servico() || !profissional() || !horario()">
+      @if (enviando()) { <span class="spinner" aria-hidden="true"></span> } @else { <app-icon name="check" /> }
+      Confirmar
+    </button>
+  </aside>
+  </div>
+
+  @if (servico() && profissional() && horario()) {
+    <div class="summary card">
+      <div>
+        <strong>{{ servico()!.nome }} com {{ profissional()!.nome }}</strong>
+        <span class="muted num">
+          {{ horario()! | date: "EEEE, dd/MM 'às' HH:mm" }} · {{ servico()!.valor | currency: 'BRL' }}
+        </span>
+      </div>
+      <button class="btn btn-primary" type="button" [disabled]="enviando()" (click)="confirmar()">
+        @if (enviando()) { <span class="spinner" aria-hidden="true"></span> } @else { <app-icon name="check" /> }
+        Confirmar
+      </button>
+    </div>
+  }
+}
